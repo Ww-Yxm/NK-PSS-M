@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正常核型MDS预后预测工具 | CN-MDS Risk Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: white;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .form-sublabel {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--bg-main);
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .unit {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            min-width: 60px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--bg-main);
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            margin-top: 1rem;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--border);
+        }
+
+        .risk-score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .risk-score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .risk-group-display {
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border: 3px solid;
+            text-align: center;
+        }
+
+        .risk-group-display.very-low {
+            background: #ecfdf5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .risk-group-display.low {
+            background: #f0fdf4;
+            border-color: #22c55e;
+            color: #166534;
+        }
+
+        .risk-group-display.intermediate {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .risk-group-display.high {
+            background: #fee2e2;
+            border-color: #f97316;
+            color: #991b1b;
+        }
+
+        .risk-group-display.very-high {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #7f1d1d;
+        }
+
+        .risk-group-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-group-percentage {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .survival-info {
+            background: var(--bg-main);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .survival-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .survival-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .survival-detail:last-child {
+            border-bottom: none;
+        }
+
+        .survival-label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .survival-value {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .info-panel {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            margin-top: 2rem;
+        }
+
+        .info-panel h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .info-panel p, .info-panel ul {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .info-panel ul {
+            padding-left: 1.5rem;
+        }
+
+        .info-panel li {
+            margin-bottom: 0.5rem;
+        }
+
+        .reference {
+            background: var(--bg-main);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .reference a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .reference a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .risk-distribution {
+            margin-top: 2rem;
+        }
+
+        .risk-bar {
+            margin-bottom: 1rem;
+        }
+
+        .risk-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .risk-bar-container {
+            height: 30px;
+            background: var(--bg-main);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .risk-bar-fill {
+            height: 100%;
+            transition: width 0.6s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>正常核型MDS预后预测工具</h1>
+            <p>浙大一院血液科MDS中心团队出品</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- 输入面板 -->
+            <div class="card">
+                <h2 class="card-title">临床参数输入</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">年龄 (Age)</label>
+                    <div class="input-group">
+                        <input type="number" id="age" min="0" max="120" value="60" placeholder="输入年龄">
+                        <span class="unit">岁</span>
+                    </div>
+                    <span class="form-sublabel">≥60岁计入风险评分</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">骨髓原始细胞比例 (BM Blasts)</label>
+                    <div class="input-group">
+                        <input type="number" id="blasts" min="0" max="100" step="0.1" value="5" placeholder="0-100">
+                        <span class="unit">%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">血红蛋白 (Hemoglobin)</label>
+                    <div class="input-group">
+                        <input type="number" id="hb" min="0" max="20" step="0.1" value="9" placeholder="输入血红蛋白值">
+                        <span class="unit">g/dL</span>
+                    </div>
+                    <span class="form-sublabel">注：120 g/L = 12 g/dL</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">血小板计数 (Platelet)</label>
+                    <div class="input-group">
+                        <input type="number" id="plt" min="1" max="2000" value="100" placeholder="输入血小板计数">
+                        <span class="unit">×10⁹/L</span>
+                    </div>
+                    <span class="form-sublabel">模型使用对数值计算</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">基因突变状态 (Gene Mutations)</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="cebpa">
+                            <label for="cebpa">CEBPA 突变</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="u2af1">
+                            <label for="u2af1">U2AF1 突变</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="runx1">
+                            <label for="runx1">RUNX1 突变</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateRisk()">计算风险评分</button>
+            </div>
+
+            <!-- 结果面板 -->
+            <div class="card">
+                <h2 class="card-title">预后评估结果</h2>
+                
+                <div id="results" class="hidden">
+                    <div class="risk-score-display">
+                        <div class="risk-score-label">风险评分 (Risk Score)</div>
+                        <div class="risk-score-value" id="scoreValue">-</div>
+                    </div>
+
+                    <div id="riskGroup" class="risk-group-display">
+                        <div class="risk-group-title" id="groupTitle">-</div>
+                        <div class="risk-group-percentage" id="groupPercentage">-</div>
+                    </div>
+
+                    <div class="survival-info">
+                        <h4>总生存期预后 (Overall Survival, OS)</h4>
+                        <div class="survival-detail">
+                            <span class="survival-label">中位总生存期 (Median OS)</span>
+                            <span class="survival-value" id="medianOS">-</span>
+                        </div>
+                        <div class="survival-detail">
+                            <span class="survival-label">95% 置信区间</span>
+                            <span class="survival-value" id="osCI">-</span>
+                        </div>
+                    </div>
+
+                    <div class="survival-info" style="margin-top: 1rem;">
+                        <h4>无白血病生存期 (Leukemia-Free Survival, LFS)</h4>
+                        <div class="survival-detail">
+                            <span class="survival-label">中位无白血病生存期 (Median LFS)</span>
+                            <span class="survival-value" id="medianLFS">-</span>
+                        </div>
+                        <div class="survival-detail">
+                            <span class="survival-label">95% 置信区间</span>
+                            <span class="survival-value" id="lfsCI">-</span>
+                        </div>
+                    </div>
+
+                    <div class="risk-distribution">
+                        <h4 style="margin-bottom: 1rem; font-size: 1.1rem;">风险分层分布</h4>
+                        
+                        <div class="risk-bar">
+                            <div class="risk-bar-label">
+                                <span>极低危 (Very Low)</span>
+                                <span>5%</span>
+                            </div>
+                            <div class="risk-bar-container">
+                                <div class="risk-bar-fill" style="width: 5%; background: #10b981;">5%</div>
+                            </div>
+                        </div>
+
+                        <div class="risk-bar">
+                            <div class="risk-bar-label">
+                                <span>低危 (Low)</span>
+                                <span>31%</span>
+                            </div>
+                            <div class="risk-bar-container">
+                                <div class="risk-bar-fill" style="width: 31%; background: #22c55e;">31%</div>
+                            </div>
+                        </div>
+
+                        <div class="risk-bar">
+                            <div class="risk-bar-label">
+                                <span>中危 (Intermediate)</span>
+                                <span>22%</span>
+                            </div>
+                            <div class="risk-bar-container">
+                                <div class="risk-bar-fill" style="width: 22%; background: #f59e0b;">22%</div>
+                            </div>
+                        </div>
+
+                        <div class="risk-bar">
+                            <div class="risk-bar-label">
+                                <span>高危 (High)</span>
+                                <span>25%</span>
+                            </div>
+                            <div class="risk-bar-container">
+                                <div class="risk-bar-fill" style="width: 25%; background: #f97316;">25%</div>
+                            </div>
+                        </div>
+
+                        <div class="risk-bar">
+                            <div class="risk-bar-label">
+                                <span>极高危 (Very High)</span>
+                                <span>17%</span>
+                            </div>
+                            <div class="risk-bar-container">
+                                <div class="risk-bar-fill" style="width: 17%; background: #ef4444;">17%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="placeholder" style="text-align: center; padding: 3rem 1rem; color: var(--text-secondary);">
+                    <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
+                        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                    </svg>
+                    <p>请输入患者参数并点击"计算风险评分"</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 说明信息 -->
+        <div class="info-panel">
+            <h3>📋 使用说明</h3>
+            <ul>
+                <li><strong>适用人群：</strong>正常核型骨髓增生异常综合征(CN-MDS)患者</li>
+                <li><strong>评分公式：</strong>Risk Score = Age(≥60)×0.84 + BM Blasts×0.1 - HB×0.15 - ln(PLT)×0.27 + CEBPA×0.84 + U2AF1×0.94 + RUNX1×0.55</li>
+                <li><strong>风险分层标准：</strong>
+                    <ul>
+                        <li>极高危：评分 > 0</li>
+                        <li>高危：-1.1 < 评分 ≤ 0</li>
+                        <li>中危：-1.7 < 评分 ≤ -1.1</li>
+                        <li>低危：-2.8 < 评分 ≤ -1.7</li>
+                        <li>极低危：评分 ≤ -2.8</li>
+                    </ul>
+                </li>
+                <li><strong>注意事项：</strong>本工具仅供临床参考，具体治疗方案需结合患者整体情况综合判断</li>
+            </ul>
+
+            <div class="reference">
+                <strong>参考文献：</strong><br>
+                Published in Journal of Translational Medicine (2024)<br>
+                <a href="https://link.springer.com/article/10.1186/s12967-024-05995-x" target="_blank">
+                    https://link.springer.com/article/10.1186/s12967-024-05995-x
+                </a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 CN-MDS Prognostic Risk Calculator | For Research and Clinical Reference Only</p>
+        </div>
+    </div>
+
+    <script>
+        function calculateRisk() {
+            // 获取输入值
+            const age = parseFloat(document.getElementById('age').value) || 0;
+            const blasts = parseFloat(document.getElementById('blasts').value) || 0;
+            const hb = parseFloat(document.getElementById('hb').value) || 0;
+            const plt = parseFloat(document.getElementById('plt').value) || 1;
+            const cebpa = document.getElementById('cebpa').checked ? 1 : 0;
+            const u2af1 = document.getElementById('u2af1').checked ? 1 : 0;
+            const runx1 = document.getElementById('runx1').checked ? 1 : 0;
+
+            // 验证输入
+            if (plt <= 0) {
+                alert('血小板计数必须大于0');
+                return;
+            }
+
+            // 计算风险评分
+            // Risk score = age(≥60)*0.84 + BM Blasts*0.1 - HB*0.15 - ln(PLT)*0.27 + CEBPA*0.84 + U2AF1*0.94 + RUNX1*0.55
+            const ageScore = (age >= 60) ? 0.84 : 0;
+            const blastsScore = blasts * 0.1;
+            const hbScore = hb * 0.15;
+            const pltScore = Math.log(plt) * 0.27;
+            const cebpaScore = cebpa * 0.84;
+            const u2af1Score = u2af1 * 0.94;
+            const runx1Score = runx1 * 0.55;
+
+            const riskScore = ageScore + blastsScore - hbScore - pltScore + cebpaScore + u2af1Score + runx1Score;
+
+            // 确定风险分组
+            let riskGroup, groupClass, groupPercentage, medianOS, osCI, medianLFS, lfsCI;
+            
+            if (riskScore > 0) {
+                riskGroup = '极高危 (Very High Risk)';
+                groupClass = 'very-high';
+                groupPercentage = '占患者总数的 17%';
+                medianOS = '1.21 年';
+                osCI = '0.926 - 1.92 年';
+                medianLFS = '1.42 年';
+                lfsCI = '1.1 - 1.90 年';
+            } else if (riskScore > -1.1) {
+                riskGroup = '高危 (High Risk)';
+                groupClass = 'high';
+                groupPercentage = '占患者总数的 25%';
+                medianOS = '2.81 年';
+                osCI = '1.8 - NA 年';
+                medianLFS = '2.45 年';
+                lfsCI = '2.02 - 3.38 年';
+            } else if (riskScore > -1.7) {
+                riskGroup = '中危 (Intermediate Risk)';
+                groupClass = 'intermediate';
+                groupPercentage = '占患者总数的 22%';
+                medianOS = '6.46 年';
+                osCI = '6.142 - NA 年';
+                medianLFS = '4.71 年';
+                lfsCI = '3.46 - 7.62 年';
+            } else if (riskScore > -2.8) {
+                riskGroup = '低危 (Low Risk)';
+                groupClass = 'low';
+                groupPercentage = '占患者总数的 31%';
+                medianOS = '未达到中位生存期';
+                osCI = 'Not reached';
+                medianLFS = '7.18 年';
+                lfsCI = '5.91 - 9.03 年';
+            } else {
+                riskGroup = '极低危 (Very Low Risk)';
+                groupClass = 'very-low';
+                groupPercentage = '占患者总数的 5%';
+                medianOS = '未达到中位生存期';
+                osCI = 'Not reached';
+                medianLFS = '未达到中位生存期';
+                lfsCI = 'Not reached';
+            }
+
+            // 显示结果
+            document.getElementById('scoreValue').textContent = riskScore.toFixed(3);
+            document.getElementById('groupTitle').textContent = riskGroup;
+            document.getElementById('groupPercentage').textContent = groupPercentage;
+            document.getElementById('medianOS').textContent = medianOS;
+            document.getElementById('osCI').textContent = osCI;
+            document.getElementById('medianLFS').textContent = medianLFS;
+            document.getElementById('lfsCI').textContent = lfsCI;
+
+            const riskGroupElement = document.getElementById('riskGroup');
+            riskGroupElement.className = 'risk-group-display ' + groupClass;
+
+            // 显示结果区域
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('placeholder').classList.add('hidden');
+
+            // 滚动到结果
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 添加回车键计算功能
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculateRisk();
+            }
+        });
+
+        // 自动计算功能（可选）
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                // 可以添加实时计算功能
+                // calculateRisk();
+            });
+        });
+    </script>
+</body>
+</html>
